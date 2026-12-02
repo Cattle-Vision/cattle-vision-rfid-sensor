@@ -23,7 +23,7 @@ A identificação automatizada por radiofrequência (RFID UHF) aliada à comunic
 O firmware é executado no microcontrolador **ESP32-WROOM-32** e realiza a leitura periódica do módulo **R200** via interface serial **UART2** (`115200 baud`, polling a cada `200 ms`). Cada identificador RFID lido (12 bytes) é convertido para uma string ASCII de **24 caracteres hexadecimais** (ex.: `E28068940000501234567890`) e disponibilizado por meio de um servidor GATT BLE denominado **`CattleVision-RFID`**.
 
 Principais funcionalidades implementadas:
-* **Leitura RFID via UART:** comunicação direta com o módulo R200 utilizando os pinos `GPIO 16` (`RX2`) e `GPIO 17` (`TX2`).
+* **Leitura RFID via UART:** comunicação direta com o módulo R200.
 * **Servidor BLE GATT:** disponibiliza o serviço `4fafc201-1fb5-459e-8fcc-c5c9c331914b` e a característica `beb5483e-36e1-4688-b7f5-ea07361b26a8` com suporte a leitura e notificações (`BLE2902`).
 * **Debounce temporal de leitura:** transmite imediatamente quando uma tag diferente é detectada; caso a mesma tag permaneça no campo de leitura, novas notificações são enviadas somente após **3 segundos**, reiniciando o temporizador a cada envio.
 * **Reconexão automática:** reinicia o *advertising* BLE automaticamente sempre que o cliente conectado se desconecta.
