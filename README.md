@@ -1,154 +1,74 @@
 # CattleVision RFID
 
-Firmware desenvolvido para **ESP32**, responsável pela leitura de identificadores RFID utilizando o módulo **R200** e pela transmissão dos códigos das tags para um smartphone por meio de **Bluetooth Low Energy (BLE)**.
-
-O projeto integra a identificação RFID com uma interface de comunicação sem fio, permitindo que os dados coletados sejam recebidos por um dispositivo móvel em tempo real.
-
-## Funcionalidades
-
-- **Leitura RFID:** comunicação com o leitor R200 por meio de UART.
-- **Comunicação BLE:** disponibiliza um servidor Bluetooth Low Energy para conexão com smartphones.
-- **Transmissão de identificadores:** envia o UID das tags RFID conectadas ao leitor através de notificações BLE.
-- **Debounce de leitura:** evita transmissões excessivas da mesma tag, utilizando um intervalo de 3 segundos entre notificações consecutivas.
-- **Feedback visual e sonoro:** utiliza um LED e um buzzer para sinalizar leituras bem-sucedidas.
-- **Reconexão BLE:** reinicia automaticamente o advertising quando um dispositivo conectado é desconectado.
-
-## Hardware utilizado
-
-- ESP32 (ESP32-WROOM-32)
-- Leitor RFID UHF R200
-- Antena RFID compatível com o módulo R200
-- LED de status
-- Buzzer
-
-## Conexões
-
-| Componente | ESP32 |
-|---|---|
-| R200 TX | GPIO 16 (RX2) |
-| R200 RX | GPIO 17 (TX2) |
-| LED de status | GPIO 2 |
-| Buzzer | GPIO 4 |
-
-**Atenção:** verifique os níveis lógicos e os requisitos de alimentação do módulo R200 antes de realizar as conexões. Não conecte diretamente sinais de tensão incompatíveis com o ESP32.
-
-## Comunicação RFID
-
-O leitor R200 é inicializado utilizando a interface UART2 do ESP32, com os seguintes parâmetros:
-
-- Baud rate: 115200
-- RX: GPIO 16
-- TX: GPIO 17
-
-A leitura é realizada periodicamente, com intervalo de 200 ms entre as chamadas de polling.
-
-Os identificadores RFID são tratados como sequências de 12 bytes e convertidos para uma representação hexadecimal de 24 caracteres.
-
-## Comunicação Bluetooth Low Energy
-
-O ESP32 opera como um servidor BLE com o nome:
-
-`CattleVision-RFID`
-
-O serviço GATT disponibiliza uma característica com suporte a leitura e notificações.
-
-**UUID do serviço:**
-```text
-4fafc201-1fb5-459e-8fcc-c5c9c331914b
-```
-
-**UUID da característica:**
-```text
-beb5483e-36e1-4688-b7f5-ea07361b26a8
-```
-
-### Fluxo de comunicação
-
-1. O smartphone procura dispositivos BLE próximos.
-2. O dispositivo `CattleVision-RFID` é encontrado e conectado.
-3. O smartphone habilita as notificações da característica RFID.
-4. Quando uma tag é detectada, o ESP32 converte seu UID para hexadecimal.
-5. O código é enviado ao smartphone por meio de uma notificação BLE.
-
-O conteúdo transmitido é uma sequência ASCII contendo 24 caracteres hexadecimais, representando os 12 bytes do identificador RFID.
-
-Exemplo:
-
-```text
-E28068940000501234567890
-```
-
-## Lógica de leitura e debounce
-
-Para evitar múltiplas transmissões consecutivas enquanto uma mesma tag permanece no campo de leitura, o firmware implementa um mecanismo de debounce temporal.
-
-- Uma nova tag é transmitida imediatamente quando seu UID é diferente do último UID enviado.
-- Se a mesma tag continuar sendo detectada, uma nova transmissão só ocorre após 3 segundos.
-- O intervalo é reiniciado a cada transmissão.
-
-Dessa forma, o sistema permite reconhecer novamente uma tag que permanece próxima ao leitor, sem gerar notificações excessivas.
-
-## Feedback visual e sonoro
-
-Após uma leitura válida:
-
-- O LED de status é desligado momentaneamente.
-- O buzzer é acionado por 80 ms.
-- O LED retorna ao estado correspondente à conexão BLE.
-
-O LED também indica o estado da conexão:
-- **Aceso:** smartphone conectado.
-- **Apagado:** nenhum smartphone conectado.
-
-## Instalação e execução
-
-### 1. Preparação
-
-Instale o [Arduino IDE](https://www.arduino.cc/en/software) e configure o suporte à placa ESP32.
-
-### 2. Dependências
-
-O firmware utiliza as seguintes bibliotecas:
-
-- `BLEDevice`
-- `BLEServer`
-- `BLEUtils`
-- `BLE2902`
-- `R200.h`
-
-As bibliotecas BLE são disponibilizadas pelo framework ESP32 Arduino. A biblioteca `R200` deve estar disponível no ambiente de desenvolvimento.
-
-### 3. Configuração
-
-Configure a placa ESP32 correspondente ao hardware utilizado e conecte o dispositivo ao computador.
-
-### 4. Upload
-
-Abra o arquivo principal do projeto no Arduino IDE, selecione a porta serial correspondente ao ESP32 e faça o upload do firmware.
-
-### 5. Utilização
-
-Após a inicialização:
-
-1. O leitor RFID R200 será inicializado.
-2. O servidor BLE será iniciado.
-3. O ESP32 começará a anunciar o dispositivo `CattleVision-RFID`.
-4. Conecte um smartphone utilizando um aplicativo de exploração BLE, como o [nRF Connect](https://www.nordicsemi.com/Products/Development-tools/nRF-Connect-for-mobile).
-5. Habilite as notificações da característica RFID.
-6. Aproxime uma tag RFID da antena e acompanhe o recebimento do identificador.
-
-## Monitoramento
-
-O firmware disponibiliza mensagens de depuração pela porta serial, configurada em 115200 baud.
-
-As mensagens permitem acompanhar:
-- Inicialização do leitor RFID.
-- Inicialização do servidor BLE.
-- Conexões e desconexões BLE.
-- Identificadores RFID detectados.
-- Notificações transmitidas ao smartphone.
+Firmware de identificação RFID UHF e comunicação Bluetooth Low Energy (BLE) baseado em **ESP32 (ESP32-WROOM-32)**, responsável pela leitura de tags RFID por meio do módulo **R200** e pela transmissão dos identificadores em tempo real para um smartphone.
 
 ---
 
-**CattleVision RFID**  
-Firmware de identificação RFID e comunicação BLE baseado em ESP32.
+## Introdução
+
+A identificação automatizada por radiofrequência (RFID UHF) aliada à comunicação sem fio permite coletar e visualizar identificadores em campo sem depender de infraestrutura de rede fixa. O projeto **CattleVision RFID** integra um leitor RFID UHF ao microcontrolador ESP32 atuando como servidor BLE, possibilitando que dispositivos móveis recebam os códigos das tags detectadas de forma imediata.
+
+---
+
+## Autor
+
+- Pedro Guilherme Rosa Lutz (graduando em Engenharia de Computação pela UFSC)
+
+## Créditos
+
+- Código de leitura de RFID baseado no projeto [Leitor RFID R200 - Protótipo de Rastreamento Bovino Individual](https://github.com/repositorio-code/2025.2_DEC0013_LEITOR_RFID_R200).
+
+## Descrição do Projeto
+
+O firmware é executado no microcontrolador **ESP32-WROOM-32** e realiza a leitura periódica do módulo **R200** via interface serial **UART2** (`115200 baud`, polling a cada `200 ms`). Cada identificador RFID lido (12 bytes) é convertido para uma string ASCII de **24 caracteres hexadecimais** (ex.: `E28068940000501234567890`) e disponibilizado por meio de um servidor GATT BLE denominado **`CattleVision-RFID`**.
+
+Principais funcionalidades implementadas:
+* **Leitura RFID via UART:** comunicação direta com o módulo R200 utilizando os pinos `GPIO 16` (`RX2`) e `GPIO 17` (`TX2`).
+* **Servidor BLE GATT:** disponibiliza o serviço `4fafc201-1fb5-459e-8fcc-c5c9c331914b` e a característica `beb5483e-36e1-4688-b7f5-ea07361b26a8` com suporte a leitura e notificações (`BLE2902`).
+* **Debounce temporal de leitura:** transmite imediatamente quando uma tag diferente é detectada; caso a mesma tag permaneça no campo de leitura, novas notificações são enviadas somente após **3 segundos**, reiniciando o temporizador a cada envio.
+* **Reconexão automática:** reinicia o *advertising* BLE automaticamente sempre que o cliente conectado se desconecta.
+* **Monitoramento serial:** exibe logs de inicialização, status BLE, UIDs detectados e notificações enviadas pela porta serial principal em `115200 baud`.
+
+O objetivo deste repositório é ser usado em conjunto com a [plataforma de cadastro de bovinos](https://github.com/Cattle-Vision/cattle-vision-frontend).
+
+---
+
+## Objetivos
+
+* Integrar o leitor RFID UHF R200 ao ESP32-WROOM-32 por meio de comunicação serial UART.
+* Transmitir identificadores de tags RFID em tempo real para smartphones via notificações Bluetooth Low Energy (BLE).
+* Evitar redundância excessiva de transmissões de uma mesma tag próxima à antena utilizando lógica de debounce de 3 segundos.
+
+---
+
+## Diagrama Esquemático
+
+Atenção: verifique os níveis lógicos (3,3 V no ESP32) e os requisitos de alimentação do módulo R200 antes de realizar as ligações. Não conecte diretamente sinais de tensão incompatíveis aos pinos do ESP32.
+
+<img width="1038" height="681" alt="image" src="https://github.com/user-attachments/assets/15ab1e7c-555e-4c47-b3d2-0c480b25da46" />
+
+## Diagrama de Comunicação
+
+<img width="1188" height="651" alt="image" src="https://github.com/user-attachments/assets/52281870-05b2-430b-9de3-dcde8065f151" />
+
+## Lista de Materiais
+
+| Quantidade | Componente | Especificações |
+| :---: | :--- | :--- |
+| 1 | Microcontrolador ESP32 | Módulo ESP32-WROOM-32 |
+| 1 | Leitor RFID UHF YPD-R200 | Módulo R200 (interface UART 115200 baud) |
+| 1 | Antena RFID UHF YR40505| Compatível com o módulo R200 |
+| — | Tags RFID UHF | Identificadores de 12 bytes (24 caracteres hexadecimais) |
+
+## Lista de Pinagem
+
+| Pino do ESP32 | Pino do YPD-R200 | Função |
+| :---: | :---: | :--- |
+| D17 | RXD | Recepção de Dados no Leitor |
+| D16 | TXD | Transmissão de Dados do Leitor |
+| 5V | 5V | Alimentação |
+| GND | GND | Referência 0V |
+
+## Montagem final do Circuito
+
+<img width="800" height="600" alt="Untitled(1)" src="https://github.com/user-attachments/assets/8f3c990e-2b0e-4920-937f-b9c2a098d4e1" />
