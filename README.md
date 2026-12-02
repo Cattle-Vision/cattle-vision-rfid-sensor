@@ -69,6 +69,11 @@ Atenção: verifique os níveis lógicos (3,3 V no ESP32) e os requisitos de ali
 | 5V | 5V | Alimentação |
 | GND | GND | Referência 0V |
 
+## Dependências
+
+- BLEDevice, BLEServer, BLEUtils, BLE2902: integradas ao ESP32 Arduino Core
+- R200.cpp e R200.h: inclusos no repositório
+
 ## Montagem final do Circuito
 
 <img width="800" height="600" alt="Untitled(1)" src="https://github.com/user-attachments/assets/8f3c990e-2b0e-4920-937f-b9c2a098d4e1" />
